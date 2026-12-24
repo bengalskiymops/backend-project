@@ -1,0 +1,176 @@
+{
+  "info": {
+    "name": "Budget API - Localhost",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "x-api-key", "type": "string" },
+      { "key": "value", "value": "budget-dev-key", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Базовые проверки",
+      "item": [
+        {
+          "name": "Health - проверка сервера (200)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "http://localhost:3000/health"
+          }
+        },
+        {
+          "name": "404 - несуществующий маршрут",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "http://localhost:3000/api/does-not-exist"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD расходов",
+      "item": [
+        {
+          "name": "C1 - список расходов (по умолчанию)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses"
+          }
+        },
+        {
+          "name": "C2 - создать расход (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 240,\n  \"description\": \"Кофе и булочка\",\n  \"spent_at\": \"2026-01-20\",\n  \"category_id\": 2,\n  \"user_id\": 1\n}"
+            },
+            "url": "http://localhost:3000/api/expenses"
+          }
+        },
+        {
+          "name": "C3 - получить один расход (id=3)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses/3"
+          }
+        },
+        {
+          "name": "C4 - частично изменить расход (id=3)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 310,\n  \"description\": \"Кофе (обновлено)\"\n}"
+            },
+            "url": "http://localhost:3000/api/expenses/3"
+          }
+        },
+        {
+          "name": "C5 - удалить расход (id=3)",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:3000/api/expenses/3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Фильтры и пагинация",
+      "item": [
+        {
+          "name": "F1 - пагинация (page=1, limit=2)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses?page=1&limit=2"
+          }
+        },
+        {
+          "name": "F2 - фильтр по категории (categoryId=1)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses?categoryId=1"
+          }
+        },
+        {
+          "name": "F3 - фильтр по датам (январь 2026)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses?from=2026-01-01&to=2026-01-31"
+          }
+        },
+        {
+          "name": "F4 - страница за пределами списка (пустой data)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses?page=999&limit=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Проверки ошибок",
+      "item": [
+        {
+          "name": "E1 - POST без ключа (401)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100,\n  \"category_id\": 1,\n  \"user_id\": 1\n}"
+            },
+            "url": "http://localhost:3000/api/expenses"
+          }
+        },
+        {
+          "name": "E2 - неверный формат id (400)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses/abc"
+          }
+        },
+        {
+          "name": "E3 - несуществующий расход (404)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/expenses/999999"
+          }
+        },
+        {
+          "name": "E4 - несуществующий category_id (400 / 23503)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 500,\n  \"description\": \"Битая категория\",\n  \"category_id\": 999,\n  \"user_id\": 1\n}"
+            },
+            "url": "http://localhost:3000/api/expenses"
+          }
+        },
+        {
+          "name": "E5 - битый JSON (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ amount: 100"
+            },
+            "url": "http://localhost:3000/api/expenses"
+          }
+        }
+      ]
+    }
+  ]
+}
